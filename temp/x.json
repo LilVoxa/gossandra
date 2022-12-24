@@ -1,0 +1,69 @@
+{
+    "page": 1,
+    "results": [
+        {
+            "backdrop_path": "/4u64tHtUkna1y4OkJcrXLEhhLLy.jpg",
+            "first_air_date": "2021-01-10",
+            "genre_ids": [
+                16,
+                35,
+                18
+            ],
+            "id": 110070,
+            "media_type": "tv",
+            "name": "Horimiya",
+            "origin_country": [
+                "JP"
+            ],
+            "original_language": "ja",
+            "original_name": "ホリミヤ",
+            "overview": "Bien qu'admirée à l'école pour sa gentillesse et ses prouesses académiques, Kyôko Hori est cependant différente chez elle. Avec ses parents souvent absents pour travailler, Hori doit s'occuper de son jeune frère et faire le ménage, l'empêchant ainsi de se socialiser en dehors de l'école.\n\nIzumi Miyamura, un camarade de classe d'Hori, est considéré comme un otaku maussade avec ses grandes lunettes, ses longs cheveux et sa nature timide et calme. Cependant, il est en réalité une personne gentille et serviable possédant neuf piercings cachés derrière ses longs cheveux et un tatouage le long du dos et de l'épaule gauche.\n\nUn jour, Hori et Miyamura se croisent en dehors de l'école par pur hasard. Comment ces deux personnes vont réagir en découvrant la face cachée de l'autre ?",
+            "popularity": 69.026,
+            "poster_path": "/8wXYsRcCnf5G5g8Eq0AEzBUlGt6.jpg",
+            "vote_average": 8.7,
+            "vote_count": 687
+        },
+        {
+            "backdrop_path": "/sZoJtjNDfyCx3xOWXL8SmMYh44O.jpg",
+            "first_air_date": "2021-02-16",
+            "genre_ids": [
+                35,
+                18
+            ],
+            "id": 113980,
+            "media_type": "tv",
+            "name": "Horimiya",
+            "origin_country": [
+                "JP"
+            ],
+            "original_language": "ja",
+            "original_name": "ホリミヤ",
+            "overview": "Bien qu'admirée à l'école pour son amabilité et ses prouesses scolaires, la lycéenne Kyouko Hori cache une autre facette d'elle-même. Ses parents étant souvent absents de la maison pour cause de travail, Hori doit s'occuper de son jeune frère et des tâches ménagères, ce qui ne lui laisse aucune chance de se socialiser en dehors de l'école.\n\nPendant ce temps, Izumi Miyamura est perçu comme un otaku sombre, portant des lunettes. Cependant, en réalité, c'est une personne douce et inapte à étudier. De plus, il a neuf piercings cachés derrière ses longs cheveux et un tatouage le long de son dos et de son épaule gauche.\n\nPar le plus grand des hasards, Hori et Miyamura se croisent en dehors de l'école - aucun des deux ne ressemble à ce que l'autre attend. Ces opposés polaires en apparence deviennent amis, partageant l'un avec l'autre un côté qu'ils n'ont jamais montré à personne d'autre.",
+            "popularity": 5.738,
+            "poster_path": "/xzu1xQIlacmTF3hctazgOZdPUrM.jpg",
+            "vote_average": 7.6,
+            "vote_count": 4
+        },
+        {
+            "adult": false,
+            "backdrop_path": null,
+            "genre_ids": [
+                18
+            ],
+            "id": 816363,
+            "media_type": "movie",
+            "original_language": "ja",
+            "original_title": "ホリミヤ",
+            "overview": "",
+            "popularity": 3.476,
+            "poster_path": "/6TZ2WEoCbn9ozX2Rg4CwVz0NGT3.jpg",
+            "release_date": "2021-02-05",
+            "title": "ホリミヤ",
+            "video": false,
+            "vote_average": 10,
+            "vote_count": 1
+        }
+    ],
+    "total_pages": 1,
+    "total_results": 3
+}
