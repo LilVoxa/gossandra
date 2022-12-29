@@ -1,0 +1,17 @@
+<html>
+
+<head>
+    <title>{title}</title>
+</head>
+
+<body style="display: flex; justify-content: center; align-items: center; background-color: #282828;">
+    <video style="width: 100%; height: 100%;" src="E:/videos_3/test/output.mp4" controls></video>
+
+    <script>
+        fetch("{getAnime}")
+            .then(res => res.json())
+            .then(data => console.log(data))
+    </script>
+</body>
+
+</html>

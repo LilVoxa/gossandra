@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -136,6 +137,44 @@ func AnimeCleanFolder(folder string) error {
 	// Move files in her directory
 	if err = moveFiles(dir.Name()); err != nil {
 		return err
+	}
+
+	// Extract subtitles (ASS) from video (MKV)
+	// if err = assExtractFromMKV("E:/videos_3/test/oui.mkv"); err != nil {
+	// 	return err
+	// }
+
+	return nil
+}
+
+func assExtractFromMKV(file string) error {
+	// Ouvrez le fichier MKV et récupérez les informations sur les pistes de sous-titres
+	output, err := exec.Command("ffmpeg", "-i", file).Output()
+	fmt.Println("Output: ", string(output))
+	if err != nil {
+		return err
+	}
+
+	// Séparez les lignes de sortie de la commande
+	lines := strings.Split(string(output), "\n")
+
+	// Itérez sur les lignes de sortie et récupérez les informations sur les pistes de sous-titres
+	for _, line := range lines {
+		if strings.Contains(line, "Subtitle") {
+			// Récupérez le numéro de piste et le titre du sous-titre
+			fields := strings.Fields(line)
+			trackNumber := fields[1]
+			trackTitle := fields[3]
+
+			// Générez le nom de fichier de sous-titres en utilisant le titre du sous-titre
+			subtitlesFilename := trackTitle + ".ass"
+
+			// Utilisez ffmpeg pour extraire la piste de sous-titres du fichier MKV
+			cmd := exec.Command("ffmpeg", "-i", file, "-map", "0:s:"+trackNumber, "-c:s", "ass", subtitlesFilename)
+			if err = cmd.Run(); err != nil {
+				return err
+			}
+		}
 	}
 
 	return nil
