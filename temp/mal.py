@@ -1,11 +1,10 @@
 import json
 import requests
 import secrets
+import os
 
-
-CLIENT_ID = '2686ae01bc6c2b99c0e6b1b11ca14c25'
-CLIENT_SECRET = '223611bd862f531c514faf114cdf27fb200b86ac400d0dbd9aa908a73dcbe83f'
-
+CLIENT_ID = '006f32339c1ed017d2db4f6ad30b78ac'
+CLIENT_SECRET = '901d0289065b0337c98d3118cfc1177d5cab5d09cce06efa1bd164f7fb9de9c8'
 
 # 1. Generate a new Code Verifier / Code Challenge.
 def get_new_code_verifier() -> str:

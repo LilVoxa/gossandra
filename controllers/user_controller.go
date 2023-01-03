@@ -46,7 +46,7 @@ func GetHandler() gin.HandlerFunc {
 			users []map[string]interface{}
 			err   error
 		)
-		user = ctx.Param("user")
+		user = ctx.Param("id")
 		if len(user) > 0 {
 			id, err = gocql.ParseUUID(user)
 			if err != nil {

@@ -5,24 +5,24 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-const root = "/user/"
+const userRoot = "/user/"
 
 const (
-	UsersPath      = root + "users"
-	UserPath       = root + ":user"
-	DeleteUserPath = root + ":id/delete"
-	IsLoggedInPath = root + "isloggedin"
-	RefreshPath    = root + "refresh"
-	RegisterPath   = root + "register"
-	LoginPath      = root + "login"
+	UsersPath      = userRoot + "users"
+	UserPath       = userRoot + ":id"
+	IsLoggedInPath = userRoot + "isloggedin"
+	RefreshPath    = userRoot + "refresh"
+	RegisterPath   = userRoot + "register"
+	LoginPath      = userRoot + "login"
+	DeleteUserPath = userRoot + ":id/delete"
 )
 
 func UserRoute(router *gin.Engine) {
 	router.GET(UsersPath, controllers.GetHandler())
 	router.GET(UserPath, controllers.GetHandler())
-	router.DELETE(DeleteUserPath, controllers.DeleteUser())
 	router.GET(IsLoggedInPath, controllers.IsLoggedIn())
 	router.GET(RefreshPath, controllers.Refresh())
 	router.POST(RegisterPath, controllers.PostHandler())
 	router.POST(LoginPath, controllers.Login())
+	router.DELETE(DeleteUserPath, controllers.DeleteUser())
 }

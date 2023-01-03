@@ -2,7 +2,6 @@ package controllers
 
 import (
 	"bytes"
-	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -23,16 +22,19 @@ func GetFile() gin.HandlerFunc {
 					Response: structs.Response{Code: http.StatusNotFound, Message: "File not found"},
 					Error:    err.Error(),
 				})
+				return
 			} else if err != nil {
 				ctx.JSON(http.StatusInternalServerError, structs.Response_error{
 					Response: structs.Response{Code: http.StatusInternalServerError, Message: "Internal Server Error"},
 					Error:    err.Error(),
 				})
+				return
 			}
 
 			http.ServeFile(ctx.Writer, ctx.Request, "E:/videos_3/"+path)
 		} else {
 			ctx.JSON(http.StatusNotFound, structs.Response{Code: http.StatusNotFound, Message: "Not found"})
+			return
 		}
 	}
 }
@@ -41,7 +43,6 @@ func GetHMLVideo() gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		htmlFile, err := os.Open("C:/Users/garla/Desktop/Gossandra/controllers/videoHTML.html")
 		if err != nil {
-			fmt.Println(err)
 			http.Error(ctx.Writer, "Error reading file", http.StatusInternalServerError)
 			return
 		}

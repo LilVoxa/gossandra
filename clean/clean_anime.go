@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -14,12 +13,9 @@ import (
 )
 
 const (
-	seasonPrefix    = "season_"
+	seasonPrefix    = ""
 	duplicateFolder = "duplicate"
 )
-
-// Compile regular expression to match input string
-var regex = *regexp.MustCompile(`^\[CR\] (.*) - S(\d+)E(\d+) \[(\d+)p\](?:\.\d+)?\.(.*)\.(.*)$`)
 
 // Function to get anime details just with filename
 func extractAnimeDetails(input string, re *regexp.Regexp) (episode structs.AnimeEpisode, err error) {
@@ -27,32 +23,71 @@ func extractAnimeDetails(input string, re *regexp.Regexp) (episode structs.Anime
 		return episode, fmt.Errorf("error: Invalid file name %s", input)
 	}
 	matches := re.FindStringSubmatch(input)
-	episode.Name = matches[1]
-	episode.Season, _ = strconv.Atoi(matches[2])
-	episode.Episode, _ = strconv.Atoi(matches[3])
-	episode.Quality = matches[4]
-	episode.Language = matches[5]
-	episode.Extension = matches[6]
+
+	_, err = strconv.Atoi(matches[1])
+	if err != nil {
+		episode.Name = matches[1]
+		episode.Season, _ = strconv.Atoi(matches[2])
+		episode.Episode, _ = strconv.Atoi(matches[3])
+	} else {
+		episode.Season, _ = strconv.Atoi(matches[1])
+		episode.Episode, _ = strconv.Atoi(matches[2])
+	}
+	episode.Extension = matches[len(matches)-1]
 	return episode, nil
 }
+
+// Compile regular expression to match input string
+var regex = *regexp.MustCompile(`^\[CR\] (.*) - S(\d+)E(\d+) \[(\d+)p\].(.*)$`)
+var newRegex = *regexp.MustCompile(`^(\d+)_(\d+).(.*)$`)
+
+//^\[CR\] (.*) - S(\d+)E(\d+) \[(\d+)p\](?:\.\d+)?\.(.*)\.(.*)$
 
 // This is a function to clean up the directory
 func moveFiles(sourceDirectory string) error {
 	// Walk through all files in sourceDirectory
-	if err := filepath.Walk(sourceDirectory, func(path string, info os.FileInfo, err error) error {
-		if err != nil {
-			return err
-		} else if info.IsDir() || !regex.MatchString(info.Name()) {
-			return nil
+
+	dir, err := os.Open(sourceDirectory)
+	if err != nil {
+		return err
+	}
+	defer dir.Close()
+
+	// Lire le contenu du dossier
+	files, err := dir.Readdir(-1)
+	if err != nil {
+		return err
+	}
+
+	// Parcourir tous les fichiers
+	for _, file := range files {
+		if file.IsDir() {
+			continue
 		}
 
-		file, err := extractAnimeDetails(info.Name(), &regex)
+		if !regex.MatchString(file.Name()) {
+			fmt.Println("Doesn't match with regex:", file)
+			continue
+		}
+
+		if filepath.Ext(file.Name()) != ".mkv" {
+			fmt.Println("Not mkv file:", file)
+			continue
+		}
+
+		// Obtenir le chemin d'accès complet du fichier
+		path, err := filepath.Abs(filepath.Join(sourceDirectory, file.Name()))
+		if err != nil {
+			return err
+		}
+
+		file, err := extractAnimeDetails(file.Name(), &regex)
 		if err != nil {
 			return err
 		}
 
 		// Get directory name
-		dirName := filepath.Join(sourceDirectory, strings.Replace(file.Name, " ", "+", -1))
+		dirName := filepath.Join(sourceDirectory, strings.ToLower(strings.Replace(file.Name, " ", "-", -1)))
 
 		// Check if directory exists
 		if _, err := os.Stat(dirName); os.IsNotExist(err) {
@@ -73,13 +108,12 @@ func moveFiles(sourceDirectory string) error {
 
 		// Set new name of file
 		var filename string
-		if file.Extension == "ass" {
-			filename = strings.Replace(strconv.Itoa(file.Season)+"_"+strconv.Itoa(file.Episode)+"_"+file.Language+"."+file.Extension, " ", "+", -1)
-		} else {
-			filename = strings.Replace(strconv.Itoa(file.Season)+"_"+strconv.Itoa(file.Episode)+"_"+file.Language+"_"+file.Quality+"."+file.Extension, " ", "+", -1)
+		if file.Extension == "mkv" {
+			filename = fmt.Sprintf("%d_%d.%s", file.Season, file.Episode, file.Extension)
 		}
+		filename = strings.Replace(filename, " ", "-", -1)
 
-		dstPath := strings.Replace(filepath.Join(seasonDir, filename), " ", "+", -1)
+		dstPath := strings.Replace(filepath.Join(seasonDir, filename), " ", "-", -1)
 
 		// Check if file already exists in destination path directory
 		if _, err := os.Stat(dstPath); err == nil {
@@ -94,7 +128,7 @@ func moveFiles(sourceDirectory string) error {
 				}
 			}
 
-			// Moov duplicate file to directory
+			// Moov duplicate file to duplicate directory
 			if err = os.Rename(path, dstDupPath); err != nil {
 				return err
 			}
@@ -107,11 +141,15 @@ func moveFiles(sourceDirectory string) error {
 			return err
 		}
 
-		return nil
-	}); err != nil {
-		return err
-	}
+		// After rename extract all tracks
+		if _, err := extractTrack(dstPath, seasonDir, newRegex); err != nil {
+			return err
+		}
 
+		//return errors.New("error: Ce n'est pas un fichier MKV ou ne correspond pas au regex")
+
+		return nil
+	}
 	return nil
 }
 
@@ -137,44 +175,6 @@ func AnimeCleanFolder(folder string) error {
 	// Move files in her directory
 	if err = moveFiles(dir.Name()); err != nil {
 		return err
-	}
-
-	// Extract subtitles (ASS) from video (MKV)
-	// if err = assExtractFromMKV("E:/videos_3/test/oui.mkv"); err != nil {
-	// 	return err
-	// }
-
-	return nil
-}
-
-func assExtractFromMKV(file string) error {
-	// Ouvrez le fichier MKV et récupérez les informations sur les pistes de sous-titres
-	output, err := exec.Command("ffmpeg", "-i", file).Output()
-	fmt.Println("Output: ", string(output))
-	if err != nil {
-		return err
-	}
-
-	// Séparez les lignes de sortie de la commande
-	lines := strings.Split(string(output), "\n")
-
-	// Itérez sur les lignes de sortie et récupérez les informations sur les pistes de sous-titres
-	for _, line := range lines {
-		if strings.Contains(line, "Subtitle") {
-			// Récupérez le numéro de piste et le titre du sous-titre
-			fields := strings.Fields(line)
-			trackNumber := fields[1]
-			trackTitle := fields[3]
-
-			// Générez le nom de fichier de sous-titres en utilisant le titre du sous-titre
-			subtitlesFilename := trackTitle + ".ass"
-
-			// Utilisez ffmpeg pour extraire la piste de sous-titres du fichier MKV
-			cmd := exec.Command("ffmpeg", "-i", file, "-map", "0:s:"+trackNumber, "-c:s", "ass", subtitlesFilename)
-			if err = cmd.Run(); err != nil {
-				return err
-			}
-		}
 	}
 
 	return nil

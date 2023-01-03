@@ -19,3 +19,8 @@ type Response_data struct {
 	Response
 	Data interface{} `json:"data"`
 }
+
+type Response_anime_test struct {
+	Response
+	Animes []string `json:"animes"`
+}
