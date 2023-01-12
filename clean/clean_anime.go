@@ -146,8 +146,6 @@ func moveFiles(sourceDirectory string) error {
 			return err
 		}
 
-		//return errors.New("error: Ce n'est pas un fichier MKV ou ne correspond pas au regex")
-
 		return nil
 	}
 	return nil

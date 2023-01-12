@@ -14,7 +14,5 @@ const (
 )
 
 func AnimeRoute(router *gin.Engine) {
-	router.GET(AnimePath, controllers.GetAnime())
 	router.GET(TestPath, controllers.GetAnimeMal())
-	router.GET(AnimesPath, controllers.GetAnime())
 }
