@@ -1,5 +1,5 @@
 # gossandra
-Golang &amp; Cassandra NOSQL, App
+Golang &amp; Cassandra NOSQL, MyAnimeList API
 (This project use ENV file so you can't use this project without Cassandra DB and another info)
 
 Application in progress, I think this project will never end
